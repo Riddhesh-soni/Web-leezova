@@ -1,0 +1,120 @@
+/* Shared scaffolding for the scroll stories: a tall section with a sticky stage */
+.story { position: relative; }
+.story .stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+.story canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.summon { height: 920vh; }
+.hive { height: 760vh; }
+
+.caption {
+  position: absolute; top: 0; bottom: 0; z-index: 2; width: min(430px, 34vw);
+  display: flex; flex-direction: column; justify-content: center; gap: 18px;
+  pointer-events: none;
+}
+.cap-left { left: var(--pad); }
+.cap-right { right: var(--pad); }
+.cap-top { justify-content: flex-start; padding-top: 17vh; }
+.cap-idx { color: var(--sun); }
+.cap-title {
+  font-family: var(--display); font-weight: 750; letter-spacing: -0.04em; line-height: 1.04;
+  font-size: clamp(2rem, 3.4vw, 3.2rem);
+  text-shadow: 0 2px 30px rgba(10, 8, 26, 0.8);
+}
+.cap-text { color: var(--ink-2); font-size: 1.04rem; line-height: 1.65; text-shadow: 0 1px 18px rgba(10, 8, 26, 0.9); }
+.caption .chip { background: rgba(20, 17, 43, 0.6); backdrop-filter: blur(6px); }
+
+/* golden dust drifting up through a stage */
+.motes { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+.motes i {
+  position: absolute; bottom: 6%; width: 4px; height: 4px; border-radius: 50%;
+  background: #ffe2a0; box-shadow: 0 0 10px 2px rgba(255, 210, 125, 0.75);
+  scale: var(--s); opacity: 0; animation: mote 12s linear infinite;
+}
+@keyframes mote {
+  0% { transform: translate3d(0, 10vh, 0); opacity: 0; }
+  15% { opacity: 0.9; }
+  50% { transform: translate3d(14px, -30vh, 0); }
+  85% { opacity: 0.6; }
+  100% { transform: translate3d(-10px, -78vh, 0); opacity: 0; }
+}
+
+.scroll-cue { position: absolute; left: 50%; bottom: 30px; transform: translateX(-50%); z-index: 2; color: var(--ink-3); }
+.scroll-cue span { display: flex; align-items: center; gap: 12px; }
+.scroll-cue i { width: 1px; height: 30px; background: var(--line-2); position: relative; overflow: hidden; }
+.scroll-cue i::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent, var(--teal)); animation: drip 1.8s infinite cubic-bezier(.7,0,.3,1); }
+@keyframes drip { from { transform: translateY(-100%); } to { transform: translateY(100%); } }
+
+/* Chapter rail */
+.chapters {
+  position: absolute; right: var(--pad); bottom: 34px; z-index: 3; list-style: none;
+  display: flex; gap: 6px; padding: 6px; border-radius: 100px;
+  background: rgba(24, 20, 50, 0.6); backdrop-filter: blur(10px); border: 1px solid var(--line-2);
+  opacity: 0; transform: translateY(10px); transition: opacity 0.4s, transform 0.4s;
+}
+.chapters.show { opacity: 1; transform: none; }
+.chapters li {
+  display: flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 100px; color: var(--ink-3);
+  transition: background 0.35s, color 0.35s;
+}
+.chapters li i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.chapters li.on { background: var(--violet-soft); color: var(--ink); }
+.chapters li.on i { background: var(--sun); box-shadow: 0 0 8px 2px rgba(255, 210, 125, 0.7); }
+
+.stack-tip {
+  position: fixed; top: 0; left: 0; z-index: 70; pointer-events: none;
+  padding: 7px 13px; border-radius: 100px; background: rgba(30, 25, 64, 0.92); color: var(--ink); border: 1px solid var(--line-2);
+  box-shadow: 0 0 24px -6px rgba(169, 155, 255, 0.7);
+  opacity: 0; transition: opacity 0.2s; white-space: nowrap;
+}
+.stack-tip.on { opacity: 1; }
+
+/* ---------- The Summoning hero ---------- */
+.summon-hero {
+  position: absolute; top: 0; bottom: 0; left: var(--pad); z-index: 2;
+  display: flex; flex-direction: column; justify-content: center;
+  max-width: min(48vw, 660px);
+}
+.summon-hero .eyebrow { margin-bottom: 24px; }
+.summon-hero h1 {
+  font-family: var(--display); font-weight: 800; letter-spacing: -0.055em; line-height: 0.98;
+  font-size: clamp(3rem, 7vw, 6.6rem);
+}
+.summon-hero h1 .magic { letter-spacing: -0.02em; }
+.summon-hero p:not(.eyebrow) { margin-top: 26px; font-size: clamp(1rem, 1.35vw, 1.18rem); color: var(--ink-2); max-width: 46ch; }
+.summon-hero .ctas { display: flex; gap: 12px; margin-top: 34px; flex-wrap: wrap; }
+
+@media (max-width: 860px), (max-aspect-ratio: 11/10) {
+  .summon-hero { justify-content: flex-start; padding-top: 13vh; right: var(--pad); max-width: none; }
+  .summon-hero h1 { font-size: clamp(2.6rem, 11vw, 4.4rem); }
+  .summon-hero p:not(.eyebrow) { margin-top: 16px; font-size: 0.98rem; }
+  .summon-hero .ctas { margin-top: 22px; }
+  .caption, .cap-top {
+    top: auto; bottom: 4vh; left: var(--pad); right: var(--pad); width: auto; gap: 10px;
+    padding: 20px; border-radius: 22px; justify-content: flex-start;
+    background: rgba(24, 20, 50, 0.82); backdrop-filter: blur(14px); border: 1px solid var(--line-2);
+    box-shadow: var(--shadow);
+  }
+  .cap-title { font-size: 1.6rem; text-shadow: none; }
+  .cap-text { font-size: 0.92rem; text-shadow: none; }
+  .chapters { display: none; }
+  .scroll-cue { bottom: 20px; }
+}
+
+/* No WebGL: the story becomes a plain, readable section */
+.story.no-gl { height: auto; }
+.story.no-gl .stage { position: relative; height: auto; overflow: visible; padding: 140px var(--pad) 40px; display: grid; gap: 48px; }
+.story.no-gl canvas, .story.no-gl .scroll-cue, .story.no-gl .chapters { display: none; }
+.story.no-gl .summon-hero, .story.no-gl .caption, .story.no-gl .hive-head {
+  position: static; width: auto; max-width: 720px; padding: 0; background: none; box-shadow: none; border: 0;
+}
+
+/* ---------- The Hive ---------- */
+.hive-head { position: absolute; top: 0; bottom: 0; left: var(--pad); z-index: 2; display: flex; flex-direction: column; justify-content: center; max-width: min(44vw, 620px); pointer-events: none; }
+.hive-head h1 {
+  font-family: var(--display); font-weight: 800; letter-spacing: -0.055em; line-height: 0.98;
+  font-size: clamp(2.8rem, 6.4vw, 6rem);
+}
+.hive-head p:not(.mono) { margin-top: 22px; color: var(--ink-2); font-size: clamp(1rem, 1.3vw, 1.15rem); max-width: 42ch; }
+.hive-head .mono { color: var(--sun); margin-bottom: 20px; }
+@media (max-width: 860px), (max-aspect-ratio: 11/10) {
+  .hive-head { justify-content: flex-start; padding-top: 14vh; right: var(--pad); max-width: none; }
+}
