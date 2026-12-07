@@ -33,6 +33,8 @@ const INSCRIPTION = "def summon(idea): return Product(idea) · public static voi
 // Shared GLSL: write colours in the output colour space so the palette matches the CSS
 const OUT = "#include <colorspace_fragment>";
 
+// Light theme: everything that used to glow additively on the night sky is now drawn with
+// normal blending in ink and solid accents, so it reads on paper. Timing and motion are unchanged.
 const lighten = (hex, k) => {
   const c = new THREE.Color(hex);
   c.lerp(new THREE.Color("#ffffff"), k);
@@ -52,10 +54,10 @@ export function createSummonScene({ canvas, stage, stack, reduceMotion, onHover 
   camera.position.set(0, 0.9, CAM_DIST);
   camera.lookAt(0, 0.1, 0);
 
-  scene.add(new THREE.HemisphereLight(col("#cfc6ff"), col("#1a1438"), 1.0));
-  const key = new THREE.DirectionalLight(col("#ffffff"), 1.5);
+  scene.add(new THREE.HemisphereLight(col("#ffffff"), col("#d9d4e6"), 1.7));
+  const key = new THREE.DirectionalLight(col("#ffffff"), 1.3);
   key.position.set(-4, 7, 6);
-  const rimLight = new THREE.DirectionalLight(col(PALETTE.teal), 1.3);
+  const rimLight = new THREE.DirectionalLight(col(PALETTE.teal), 0.5);
   rimLight.position.set(5, 3, -5);
   scene.add(key, rimLight);
 
@@ -155,8 +157,6 @@ export function createSummonScene({ canvas, stage, stack, reduceMotion, onHover 
       return [Math.cos(a) * rad, Math.sin(a) * rad];
     };
     c.strokeStyle = "#ffffff";
-    c.shadowColor = "#ffffff";
-    c.shadowBlur = 14;
     c.lineWidth = 4;
     c.lineJoin = "round";
     c.beginPath();
@@ -193,12 +193,12 @@ export function createSummonScene({ canvas, stage, stack, reduceMotion, onHover 
           float ang = fract(atan(d.x, d.y) / 6.28318 + 1.0);
           float vis = smoothstep(uSweep + 0.004, uSweep - 0.012, ang);
           float lead = exp(-pow((ang - uSweep) * 70.0, 2.0)) * step(0.001, uSweep) * step(uSweep, 0.995);
-          gl_FragColor = vec4(uColor * (1.0 + lead * 3.0), t.a * (vis + lead * 1.5) * uOpacity);
+          gl_FragColor = vec4(mix(uColor, vec3(0.33, 0.26, 0.84), clamp(lead, 0.0, 1.0)), t.a * (vis + lead * 1.5) * uOpacity);
           ${OUT}
         }`,
       transparent: true,
       depthWrite: false,
-      blending: THREE.AdditiveBlending,
+      blending: THREE.NormalBlending,
     });
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(size, size).rotateX(-Math.PI / 2), mat);
     return mesh;
@@ -206,9 +206,9 @@ export function createSummonScene({ canvas, stage, stack, reduceMotion, onHover 
 
   const circle = new THREE.Group(); // turns slowly; carries the outer ring and its runes
   lab.add(circle);
-  const outer = circleLayer(outerTex.tex, "#cfc8ff");
+  const outer = circleLayer(outerTex.tex, "#2b2752");
   circle.add(outer);
-  const inner = circleLayer(innerTex.tex, "#9ee9ff");
+  const inner = circleLayer(innerTex.tex, PALETTE.teal);
   inner.position.y = 0.002;
   lab.add(inner);
   const star = circleLayer(starTex.tex, PALETTE.sun);
@@ -220,7 +220,7 @@ export function createSummonScene({ canvas, stage, stack, reduceMotion, onHover 
     new THREE.PlaneGeometry(CR * 3.4, CR * 3.4).rotateX(-Math.PI / 2),
     new THREE.MeshBasicMaterial({
       map: radialSprite([[0, "rgba(255,255,255,.55)"], [0.35, "rgba(255,255,255,.18)"], [0.7, "rgba(255,255,255,.05)"], [1, "rgba(255,255,255,0)"]]),
-      color: col(PALETTE.violet), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false,
+      color: col(PALETTE.violet), transparent: true, depthWrite: false, blending: THREE.NormalBlending, toneMapped: false,
     })
   );
   pool.position.y = -0.01;
@@ -259,7 +259,7 @@ export function createSummonScene({ canvas, stage, stack, reduceMotion, onHover 
         }`,
       transparent: true,
       depthWrite: false,
-      blending: THREE.AdditiveBlending,
+      blending: THREE.NormalBlending,
     })
   );
   waves.position.y = 0.006;
@@ -270,14 +270,14 @@ export function createSummonScene({ canvas, stage, stack, reduceMotion, onHover 
   const runes = stack.map((item, i) => {
     const { canvas: cv, ctx, tex } = canvasTexture(renderer, 128, 128);
     const mat = new THREE.MeshBasicMaterial({
-      map: tex, color: col("#ffffff"), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, opacity: 0.5,
+      map: tex, color: col("#ffffff"), transparent: true, depthWrite: false, blending: THREE.NormalBlending, toneMapped: false, opacity: 0.5,
     });
     const m = new THREE.Mesh(runeGeo, mat);
     const a = (i / stack.length) * Math.PI * 2;
     m.position.set(Math.sin(a) * RUNE_R, 0.008, Math.cos(a) * RUNE_R);
     m.rotation.y = a + Math.PI;
     circle.add(m);
-    return { m, mat, cv, ctx, tex, glyph: RUNES[i % RUNES.length], color: col(lighten(item.color, 0.25)), white: col("#d9d3ff") };
+    return { m, mat, cv, ctx, tex, glyph: RUNES[i % RUNES.length], color: col(item.color), white: col("#8e8aa6") };
   });
   function drawRune(r) {
     const c = r.ctx;
@@ -286,8 +286,6 @@ export function createSummonScene({ canvas, stage, stack, reduceMotion, onHover 
     c.font = `600 ${r.glyph.length > 2 ? 46 : 62}px "JetBrains Mono", monospace`;
     c.textAlign = "center";
     c.textBaseline = "middle";
-    c.shadowColor = "#ffffff";
-    c.shadowBlur = 8;
     c.fillText(r.glyph, 64, 68);
     r.tex.needsUpdate = true;
   }
@@ -322,7 +320,7 @@ export function createSummonScene({ canvas, stage, stack, reduceMotion, onHover 
           float sw = sin(p.x * 1.3 + uTime * 1.4 + sin(p.y * 1.7 - uTime)) * sin(p.y * 1.1 - uTime * 0.9 + sin(p.z * 1.9 + uTime * 0.6)) * 0.5 + 0.5;
           float f = pow(1.0 - abs(dot(normalize(vN), vV)), 2.0);
           vec3 c = mix(uA, uB, sw) * (0.45 + uCharge * 1.1);
-          c += f * mix(vec3(0.85, 0.82, 1.0), uB, 0.35) * (0.6 + uCharge * 0.8);
+          c += f * mix(vec3(0.33, 0.26, 0.84), uB, 0.35) * (0.4 + uCharge * 0.5);
           c = mix(c, uFlashCol * 1.8, uFlash * 0.65);
           c += pow(sw, 6.0) * 0.35 * uCharge;
           gl_FragColor = vec4(c, 0.92);
@@ -335,7 +333,7 @@ export function createSummonScene({ canvas, stage, stack, reduceMotion, onHover 
   lab.add(orb);
   const haloMat = new THREE.SpriteMaterial({
     map: radialSprite([[0, "rgba(255,255,255,1)"], [0.18, "rgba(255,255,255,.55)"], [0.45, "rgba(255,255,255,.14)"], [1, "rgba(255,255,255,0)"]]),
-    color: col(PALETTE.violet), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false,
+    color: col(PALETTE.violet), transparent: true, depthWrite: false, blending: THREE.NormalBlending, toneMapped: false,
   });
   const halo = new THREE.Sprite(haloMat);
   halo.position.y = ORB_Y;
@@ -368,13 +366,13 @@ export function createSummonScene({ canvas, stage, stack, reduceMotion, onHover 
         float streak = 0.55 + 0.45 * sin(vUv.x * 6.2831 * 9.0 + sin(vUv.y * 14.0 - uTime * 2.2) * 1.6);
         float flow = 0.65 + 0.35 * sin(vUv.y * 26.0 - uTime * 6.0);
         vec3 c = mix(uColA, uColB, smoothstep(0.0, 0.6, vUv.y));
-        gl_FragColor = vec4(c * 1.3, uAmt * core * fadeY * streak * flow * 0.8);
+        gl_FragColor = vec4(c, uAmt * core * fadeY * streak * flow * 0.45);
         ${OUT}
       }`,
     transparent: true,
     depthWrite: false,
     side: THREE.DoubleSide,
-    blending: THREE.AdditiveBlending,
+    blending: THREE.NormalBlending,
   }));
   lab.add(pillar);
 
@@ -406,7 +404,7 @@ export function createSummonScene({ canvas, stage, stack, reduceMotion, onHover 
   function band(tex, radius, color) {
     const m = new THREE.Mesh(
       new THREE.CylinderGeometry(radius, radius, radius * 0.24, 96, 1, true),
-      new THREE.MeshBasicMaterial({ map: tex, color: col(color), transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, toneMapped: false, opacity: 0 })
+      new THREE.MeshBasicMaterial({ map: tex, color: col(color), transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.NormalBlending, toneMapped: false, opacity: 0 })
     );
     lab.add(m);
     return m;
@@ -453,12 +451,12 @@ export function createSummonScene({ canvas, stage, stack, reduceMotion, onHover 
         float d = length(gl_PointCoord - 0.5);
         float a = smoothstep(0.5, 0.0, d);
         if (a * vA < 0.01) discard;
-        gl_FragColor = vec4(mix(vCol, vec3(1.0), smoothstep(0.2, 0.0, d)), a * vA);
+        gl_FragColor = vec4(vCol, a * vA);
         ${OUT}
       }`,
     transparent: true,
     depthWrite: false,
-    blending: THREE.AdditiveBlending,
+    blending: THREE.NormalBlending,
   }));
   motes.frustumCulled = false;
   lab.add(motes);
@@ -475,7 +473,7 @@ export function createSummonScene({ canvas, stage, stack, reduceMotion, onHover 
     const body = new THREE.Mesh(
       tileGeo,
       new THREE.MeshStandardMaterial({
-        color: col("#231d4d").lerp(col(item.color), 0.18), roughness: 0.28, metalness: 0.35,
+        color: col("#ffffff").lerp(col(item.color), 0.06), roughness: 0.55, metalness: 0.05,
         emissive: col(item.color), emissiveIntensity: 0.08,
       })
     );
@@ -492,7 +490,7 @@ export function createSummonScene({ canvas, stage, stack, reduceMotion, onHover 
     world.add(g);
     return {
       item, g, body, cv, ctx, tex,
-      light: lighten(item.color, 0.3),
+      light: item.color,
       t0: (i / stack.length) * 0.78,
       spin: (Math.random() - 0.5) * 2,
       spin2: (Math.random() - 0.5) * 2,
@@ -506,13 +504,13 @@ export function createSummonScene({ canvas, stage, stack, reduceMotion, onHover 
     const c = t.ctx, s = 256, { item } = t;
     c.clearRect(0, 0, s, s);
     const bg = c.createLinearGradient(0, 0, 0, s);
-    bg.addColorStop(0, "#2b2461");
-    bg.addColorStop(1, "#151130");
+    bg.addColorStop(0, "#ffffff");
+    bg.addColorStop(1, "#f3f1ea");
     rr(c, 6, 6, s - 12, s - 12, 46);
     c.fillStyle = bg;
     c.fill();
     const glow = c.createRadialGradient(128, 250, 10, 128, 250, 190);
-    glow.addColorStop(0, item.color + "66");
+    glow.addColorStop(0, item.color + "26");
     glow.addColorStop(1, item.color + "00");
     c.fillStyle = glow;
     c.fill();
@@ -529,7 +527,7 @@ export function createSummonScene({ canvas, stage, stack, reduceMotion, onHover 
       c.textBaseline = "middle";
       c.fillText(item.text, 128, 92);
     }
-    c.fillStyle = "#ece8ff";
+    c.fillStyle = "#17152b";
     c.font = '600 27px "Plus Jakarta Sans", sans-serif';
     c.textAlign = "center";
     c.textBaseline = "alphabetic";
@@ -545,7 +543,7 @@ export function createSummonScene({ canvas, stage, stack, reduceMotion, onHover 
 
   const web = new THREE.Group();
   product.add(web);
-  const webBodyMat = new THREE.MeshStandardMaterial({ color: col("#2a2358"), roughness: 0.32, metalness: 0.45, transparent: true, opacity: 0 });
+  const webBodyMat = new THREE.MeshStandardMaterial({ color: col("#dcd8cc"), roughness: 0.5, metalness: 0.1, transparent: true, opacity: 0 });
   web.add(new THREE.Mesh(roundedTile(WEB_W, WEB_H, 0.12, 0.16, 0.04), webBodyMat));
   const webScr = canvasTexture(renderer, 1600, Math.round((1600 * (WEB_H - 0.12)) / (WEB_W - 0.12)));
   const webScrMat = new THREE.MeshBasicMaterial({ map: webScr.tex, transparent: true, opacity: 0, toneMapped: false });
@@ -557,7 +555,7 @@ export function createSummonScene({ canvas, stage, stack, reduceMotion, onHover 
   phone.position.copy(PHONE_POS);
   phone.rotation.y = -0.18;
   product.add(phone);
-  const phoneBodyMat = new THREE.MeshStandardMaterial({ color: col("#0f0c24"), roughness: 0.3, metalness: 0.5, transparent: true, opacity: 0 });
+  const phoneBodyMat = new THREE.MeshStandardMaterial({ color: col("#2b2848"), roughness: 0.4, metalness: 0.2, transparent: true, opacity: 0 });
   phone.add(new THREE.Mesh(roundedTile(PHONE_W, PHONE_H, 0.12, 0.2, 0.04), phoneBodyMat));
   const phScr = canvasTexture(renderer, 540, Math.round((540 * (PHONE_H - 0.1)) / (PHONE_W - 0.1)));
   const phScrMat = new THREE.MeshBasicMaterial({ map: phScr.tex, transparent: true, opacity: 0, toneMapped: false });
@@ -570,7 +568,7 @@ export function createSummonScene({ canvas, stage, stack, reduceMotion, onHover 
     const pts = roundRectShape(w, h, r).getPoints(12).map((p) => new THREE.Vector3(p.x, p.y, 0.07));
     return new THREE.LineLoop(
       new THREE.BufferGeometry().setFromPoints(pts),
-      new THREE.LineBasicMaterial({ color: col(PALETTE.teal), transparent: true, opacity: 0, blending: THREE.AdditiveBlending })
+      new THREE.LineBasicMaterial({ color: col(PALETTE.teal), transparent: true, opacity: 0, blending: THREE.NormalBlending })
     );
   }
   const webLine = outline(WEB_W, WEB_H, 0.16);
@@ -582,8 +580,8 @@ export function createSummonScene({ canvas, stage, stack, reduceMotion, onHover 
   const prodGlow = new THREE.Mesh(
     new THREE.PlaneGeometry(9, 2.6),
     new THREE.MeshBasicMaterial({
-      map: radialSprite([[0, "rgba(169,155,255,.55)"], [0.45, "rgba(92,225,207,.16)"], [1, "rgba(92,225,207,0)"]]),
-      transparent: true, depthWrite: false, opacity: 0, blending: THREE.AdditiveBlending, toneMapped: false,
+      map: radialSprite([[0, "rgba(23,21,43,.22)"], [0.45, "rgba(23,21,43,.07)"], [1, "rgba(23,21,43,0)"]]),
+      transparent: true, depthWrite: false, opacity: 0, blending: THREE.NormalBlending, toneMapped: false,
     })
   );
   prodGlow.rotation.x = -Math.PI / 2;
@@ -672,23 +670,23 @@ export function createSummonScene({ canvas, stage, stack, reduceMotion, onHover 
         float d = length(gl_PointCoord - 0.5);
         float a = smoothstep(0.5, 0.1, d);
         if (a * vA < 0.01) discard;
-        gl_FragColor = vec4(mix(vCol, vec3(1.0), smoothstep(0.25, 0.0, d) * 0.6), a * vA);
+        gl_FragColor = vec4(vCol, a * vA);
         ${OUT}
       }`,
     transparent: true,
     depthWrite: false,
-    blending: THREE.AdditiveBlending,
+    blending: THREE.NormalBlending,
   }));
   stream.frustumCulled = false;
   stream.renderOrder = 6;
   scene.add(stream);
 
-  /* ---------- screen content (dark mode, naturally) ---------- */
+  /* ---------- screen content (light mode, to match the site) ---------- */
   const F = {
     display: (w, s) => `${w} ${s}px "Bricolage Grotesque", "Plus Jakarta Sans", sans-serif`,
     body: (w, s) => `${w} ${s}px "Plus Jakarta Sans", sans-serif`,
   };
-  const INK = "#f4f1ff", MUTED = "#9d97c6", CARD = "#211b48";
+  const INK = "#17152b", MUTED = "#66637a", CARD = "#ffffff";
   const appear = (build, i, n) => smooth(range(build, i / n, i / n + 1.6 / n));
 
   function drawWeb(build, live, t) {
@@ -697,7 +695,7 @@ export function createSummonScene({ canvas, stage, stack, reduceMotion, onHover 
     c.save();
     rr(c, 0, 0, W, H, 34); c.clip();
     const bg = c.createLinearGradient(0, 0, W, H);
-    bg.addColorStop(0, "#1b1640"); bg.addColorStop(1, "#120f2b");
+    bg.addColorStop(0, "#fbfaf6"); bg.addColorStop(1, "#f1eee6");
     c.fillStyle = bg; c.fillRect(0, 0, W, H);
     const N = 9;
     const step = (i, draw) => {
@@ -707,9 +705,9 @@ export function createSummonScene({ canvas, stage, stack, reduceMotion, onHover 
     };
     // 0 chrome
     step(0, () => {
-      c.fillStyle = "#231d4b"; c.fillRect(0, 0, W, 74);
+      c.fillStyle = "#e9e5db"; c.fillRect(0, 0, W, 74);
       ["#ff9e8a", "#ffd27d", "#74e4ae"].forEach((cc, i) => { c.fillStyle = cc; c.beginPath(); c.arc(44 + i * 34, 37, 11, 0, 7); c.fill(); });
-      c.fillStyle = "#2f2862"; rr(c, W / 2 - 260, 17, 520, 40, 20); c.fill();
+      c.fillStyle = "#ffffff"; rr(c, W / 2 - 260, 17, 520, 40, 20); c.fill();
       c.fillStyle = MUTED; c.font = F.body(500, 22); c.textAlign = "center"; c.textBaseline = "middle";
       c.fillText("🔒  yourproduct.com", W / 2, 38);
     });
@@ -717,11 +715,11 @@ export function createSummonScene({ canvas, stage, stack, reduceMotion, onHover 
     step(1, () => {
       c.textAlign = "left"; c.textBaseline = "middle";
       c.fillStyle = INK; c.font = F.display(800, 34); c.fillText("yourproduct", 70, 136);
-      c.fillStyle = "#5ce1cf"; c.beginPath(); c.arc(275, 140, 6, 0, 7); c.fill();
+      c.fillStyle = "#0b8a7a"; c.beginPath(); c.arc(275, 140, 6, 0, 7); c.fill();
       c.font = F.body(600, 22); c.fillStyle = MUTED;
       ["Features", "Pricing", "Customers"].forEach((s, i) => c.fillText(s, 640 + i * 150, 136));
       c.fillStyle = INK; rr(c, W - 250, 110, 180, 54, 27); c.fill();
-      c.fillStyle = "#17132f"; c.textAlign = "center"; c.fillText("Get started", W - 160, 137);
+      c.fillStyle = "#ffffff"; c.textAlign = "center"; c.fillText("Get started", W - 160, 137);
     });
     // 2 headline
     step(2, () => {
@@ -729,7 +727,7 @@ export function createSummonScene({ canvas, stage, stack, reduceMotion, onHover 
       c.fillStyle = INK; c.font = F.display(800, 86);
       c.fillText("Your idea,", 70, 320);
       const g = c.createLinearGradient(70, 0, 420, 0);
-      g.addColorStop(0, "#5ce1cf"); g.addColorStop(0.5, "#a99bff"); g.addColorStop(1, "#ff94cb");
+      g.addColorStop(0, "#5442d6"); g.addColorStop(1, "#0b7a6d");
       c.fillStyle = g; c.fillText("live.", 70, 410);
     });
     // 3 sub + buttons
@@ -737,39 +735,39 @@ export function createSummonScene({ canvas, stage, stack, reduceMotion, onHover 
       c.fillStyle = MUTED; c.font = F.body(500, 26);
       c.fillText("Built on the right stack, shipped", 72, 470);
       c.fillText("to every screen your users have.", 72, 506);
-      c.fillStyle = "#a99bff"; rr(c, 70, 550, 220, 64, 32); c.fill();
-      c.fillStyle = "#17132f"; c.font = F.body(700, 24); c.textAlign = "center"; c.fillText("Try it free", 180, 590);
-      c.strokeStyle = "rgba(244,241,255,.25)"; c.lineWidth = 2; rr(c, 306, 550, 200, 64, 32); c.stroke();
+      c.fillStyle = "#5442d6"; rr(c, 70, 550, 220, 64, 32); c.fill();
+      c.fillStyle = "#ffffff"; c.font = F.body(700, 24); c.textAlign = "center"; c.fillText("Try it free", 180, 590);
+      c.strokeStyle = "rgba(23,21,43,.3)"; c.lineWidth = 2; rr(c, 306, 550, 200, 64, 32); c.stroke();
       c.fillStyle = INK; c.fillText("Watch demo", 406, 590);
       c.textAlign = "left";
     });
     // 4 dashboard card
     step(4, () => {
       const x = 760, y = 220, w = 770, h = 420;
-      c.shadowColor = "rgba(0,0,0,.45)"; c.shadowBlur = 40; c.shadowOffsetY = 16;
+      c.shadowColor = "rgba(23,21,43,.14)"; c.shadowBlur = 36; c.shadowOffsetY = 14;
       c.fillStyle = CARD; rr(c, x, y, w, h, 28); c.fill();
       c.shadowColor = "transparent";
-      c.strokeStyle = "rgba(255,255,255,.08)"; c.lineWidth = 2; c.stroke();
+      c.strokeStyle = "rgba(23,21,43,.1)"; c.lineWidth = 2; c.stroke();
       c.fillStyle = INK; c.font = F.display(700, 30); c.fillText("Revenue", x + 36, y + 58);
       const val = Math.round(48200 + live * 12450 + (live > 0.99 ? Math.sin(t) * 40 : 0));
       c.font = F.display(800, 46); c.fillText("₹" + val.toLocaleString("en-IN"), x + 36, y + 120);
-      c.fillStyle = "#74e4ae"; c.font = F.body(700, 22); c.fillText("▲ " + (12 + Math.round(live * 14)) + "%", x + 300, y + 116);
+      c.fillStyle = "#1f9a62"; c.font = F.body(700, 22); c.fillText("▲ " + (12 + Math.round(live * 14)) + "%", x + 300, y + 116);
       const bars = [0.42, 0.55, 0.48, 0.66, 0.6, 0.78, 0.7, 0.88, 0.82, 0.95];
       bars.forEach((b, i) => {
         const bh = 210 * b * (0.25 + 0.75 * smooth(clamp01(live * 1.4 - i * 0.04)));
         const bx = x + 40 + i * 70, by = y + h - 40 - bh;
         const g = c.createLinearGradient(0, by, 0, by + bh);
-        g.addColorStop(0, i === 9 ? "#ff94cb" : "#7fcbff"); g.addColorStop(1, i === 9 ? "#a99bff" : "#3a3a8a");
+        g.addColorStop(0, i === 9 ? "#5442d6" : "#b9b2ee"); g.addColorStop(1, i === 9 ? "#3b2fb0" : "#d9d5f5");
         c.fillStyle = g; rr(c, bx, by, 44, bh, 10); c.fill();
       });
     });
     // 5–7 feature cards
     ["Fast", "Secure", "Scales"].forEach((label, i) => step(5 + i, () => {
       const x = 70 + i * 490, y = 700, w = 460, h = H - y - 60;
-      c.fillStyle = ["rgba(92,225,207,.12)", "rgba(169,155,255,.15)", "rgba(255,210,125,.12)"][i]; rr(c, x, y, w, h, 26); c.fill();
-      c.fillStyle = ["#5ce1cf", "#a99bff", "#ffd27d"][i]; rr(c, x + 30, y + 30, 56, 56, 16); c.fill();
+      c.fillStyle = ["rgba(11,138,122,.09)", "rgba(84,66,214,.09)", "rgba(201,138,18,.1)"][i]; rr(c, x, y, w, h, 26); c.fill();
+      c.fillStyle = ["#0b8a7a", "#5442d6", "#c98a12"][i]; rr(c, x + 30, y + 30, 56, 56, 16); c.fill();
       c.fillStyle = INK; c.font = F.display(700, 32); c.fillText(label, x + 110, y + 70);
-      c.fillStyle = "rgba(244,241,255,.12)";
+      c.fillStyle = "rgba(23,21,43,.1)";
       rr(c, x + 30, y + 120, w - 90, 14, 7); c.fill();
       rr(c, x + 30, y + 150, w - 160, 14, 7); c.fill();
     }));
@@ -779,12 +777,12 @@ export function createSummonScene({ canvas, stage, stack, reduceMotion, onHover 
       const cx = lerp(560, 185, k), cy = lerp(780, 585, k);
       const press = range(live, 0.6, 0.75) * (1 - range(live, 0.75, 0.9));
       if (press > 0) {
-        c.strokeStyle = `rgba(169,155,255,${0.7 * (1 - press)})`; c.lineWidth = 4;
+        c.strokeStyle = `rgba(84,66,214,${0.7 * (1 - press)})`; c.lineWidth = 4;
         c.beginPath(); c.arc(cx, cy, 20 + press * 50, 0, 7); c.stroke();
       }
       c.save();
       c.translate(cx, cy);
-      c.fillStyle = INK; c.strokeStyle = "#17132f"; c.lineWidth = 3;
+      c.fillStyle = INK; c.strokeStyle = "#ffffff"; c.lineWidth = 3;
       c.beginPath(); c.moveTo(0, 0); c.lineTo(0, 40); c.lineTo(11, 30); c.lineTo(20, 48); c.lineTo(28, 44); c.lineTo(19, 27); c.lineTo(33, 26); c.closePath();
       c.stroke(); c.fill();
       c.restore();
@@ -793,7 +791,7 @@ export function createSummonScene({ canvas, stage, stack, reduceMotion, onHover 
     if (build > 0 && build < 1) {
       const sy = H * build;
       const g = c.createLinearGradient(0, sy - 60, 0, sy + 4);
-      g.addColorStop(0, "rgba(92,225,207,0)"); g.addColorStop(1, "rgba(92,225,207,.45)");
+      g.addColorStop(0, "rgba(11,138,122,0)"); g.addColorStop(1, "rgba(11,138,122,.35)");
       c.fillStyle = g; c.fillRect(0, sy - 60, W, 64);
     }
     c.restore();
@@ -805,7 +803,7 @@ export function createSummonScene({ canvas, stage, stack, reduceMotion, onHover 
     c.clearRect(0, 0, W, H);
     c.save();
     rr(c, 0, 0, W, H, 60); c.clip();
-    c.fillStyle = "#15112b"; c.fillRect(0, 0, W, H);
+    c.fillStyle = "#fbfaf6"; c.fillRect(0, 0, W, H);
     const N = 7;
     const step = (i, draw) => {
       const k = appear(build, i, N);
@@ -815,7 +813,7 @@ export function createSummonScene({ canvas, stage, stack, reduceMotion, onHover 
     c.textBaseline = "alphabetic"; c.textAlign = "left";
     step(0, () => {
       c.fillStyle = INK; c.font = F.body(700, 22); c.fillText("9:41", 44, 52);
-      c.fillStyle = "#000"; rr(c, W / 2 - 70, 22, 140, 38, 19); c.fill();
+      c.fillStyle = "#17152b"; rr(c, W / 2 - 70, 22, 140, 38, 19); c.fill();
     });
     step(1, () => {
       c.fillStyle = MUTED; c.font = F.body(600, 24); c.fillText("Good evening", 40, 140);
@@ -823,22 +821,23 @@ export function createSummonScene({ canvas, stage, stack, reduceMotion, onHover 
     });
     step(2, () => {
       const g = c.createLinearGradient(40, 230, W - 40, 420);
-      g.addColorStop(0, "#2ec4b6"); g.addColorStop(1, "#7a5cff");
+      g.addColorStop(0, "#0b8a7a"); g.addColorStop(1, "#5442d6");
       c.fillStyle = g; rr(c, 40, 230, W - 80, 190, 30); c.fill();
       c.fillStyle = "rgba(255,255,255,.8)"; c.font = F.body(600, 22); c.fillText("Delivered this week", 70, 284);
       c.fillStyle = "#fff"; c.font = F.display(800, 64); c.fillText(String(120 + Math.round(live * 38)), 70, 366);
     });
-    const items = [["Order #2041", "Packed", "#ffd27d"], ["Order #2040", "On the way", "#7fcbff"], ["Order #2039", "Delivered", "#74e4ae"]];
+    const items = [["Order #2041", "Packed", "#c98a12"], ["Order #2040", "On the way", "#2a7bbf"], ["Order #2039", "Delivered", "#1f9a62"]];
     items.forEach(([a, b, cc], i) => step(3 + i, () => {
       const y = 456 + i * 128;
       c.fillStyle = CARD; rr(c, 40, y, W - 80, 108, 24); c.fill();
+      c.strokeStyle = "rgba(23,21,43,.08)"; c.lineWidth = 2; c.stroke();
       c.fillStyle = cc; rr(c, 62, y + 26, 56, 56, 16); c.fill();
       c.fillStyle = INK; c.font = F.body(700, 26); c.fillText(a, 138, y + 50);
       c.fillStyle = MUTED; c.font = F.body(500, 21); c.fillText(b, 138, y + 82);
     }));
     step(6, () => {
-      c.fillStyle = CARD; rr(c, 30, H - 120, W - 60, 90, 45); c.fill();
-      ["#a99bff", "#4a4380", "#4a4380", "#4a4380"].forEach((cc, i) => {
+      c.fillStyle = "#ece9e0"; rr(c, 30, H - 120, W - 60, 90, 45); c.fill();
+      ["#5442d6", "#b8b4c8", "#b8b4c8", "#b8b4c8"].forEach((cc, i) => {
         c.fillStyle = cc; c.beginPath(); c.arc(100 + i * ((W - 200) / 3), H - 75, 14, 0, 7); c.fill();
       });
     });
@@ -846,18 +845,18 @@ export function createSummonScene({ canvas, stage, stack, reduceMotion, onHover 
     if (live > 0.3) {
       const k = easeOutCubic(range(live, 0.3, 0.55));
       const y = lerp(-150, 80, k) + (live > 0.99 ? Math.sin(t * 2) * 2 : 0);
-      c.shadowColor = "rgba(0,0,0,.5)"; c.shadowBlur = 30; c.shadowOffsetY = 10;
-      c.fillStyle = "#2a2358"; rr(c, 26, y, W - 52, 112, 26); c.fill();
+      c.shadowColor = "rgba(23,21,43,.2)"; c.shadowBlur = 30; c.shadowOffsetY = 10;
+      c.fillStyle = "#ffffff"; rr(c, 26, y, W - 52, 112, 26); c.fill();
       c.shadowColor = "transparent";
-      c.fillStyle = "#ff9e8a"; rr(c, 46, y + 26, 60, 60, 18); c.fill();
-      c.fillStyle = "#17132f"; c.font = F.display(800, 34); c.textAlign = "center"; c.fillText("✓", 76, y + 68);
+      c.fillStyle = "#d9573f"; rr(c, 46, y + 26, 60, 60, 18); c.fill();
+      c.fillStyle = "#ffffff"; c.font = F.display(800, 34); c.textAlign = "center"; c.fillText("✓", 76, y + 68);
       c.textAlign = "left";
       c.fillStyle = INK; c.font = F.body(700, 24); c.fillText("New order received", 124, y + 50);
       c.fillStyle = MUTED; c.font = F.body(500, 20); c.fillText("₹2,480 · just now", 124, y + 82);
     }
     if (build > 0 && build < 1) {
       const sy = H * build;
-      c.fillStyle = "rgba(92,225,207,.45)"; c.fillRect(0, sy - 3, W, 6);
+      c.fillStyle = "rgba(11,138,122,.35)"; c.fillRect(0, sy - 3, W, 6);
     }
     c.restore();
     phScr.tex.needsUpdate = true;
@@ -921,7 +920,7 @@ export function createSummonScene({ canvas, stage, stack, reduceMotion, onHover 
   const vLab = [0, 0, 0], vProd = [0, 0, 0];
   const v3 = new THREE.Vector3(), orbW = new THREE.Vector3(), aboveW = new THREE.Vector3();
   const mixA = new THREE.Color(), mixB = new THREE.Color(), cTmp = new THREE.Color();
-  const baseA = col(PALETTE.violet), baseB = col(PALETTE.teal), PALETTE_SUN = col(PALETTE.sun), outerBase = col("#cfc8ff");
+  const baseA = col(PALETTE.violet), baseB = col(PALETTE.teal), PALETTE_SUN = col(PALETTE.sun), outerBase = col("#2b2752");
   const clock = new THREE.Timer();
   let raf = 0, screenKey = "", lastScreen = 0;
 
@@ -980,7 +979,7 @@ export function createSummonScene({ canvas, stage, stack, reduceMotion, onHover 
       const r = runes[i];
       const hov = tiles[i].hover;
       cTmp.copy(r.white).multiplyScalar(0.55 + hov * 0.8).lerp(r.color, lit);
-      r.mat.color.copy(cTmp).multiplyScalar(1 + lit * 0.9 + pop * 1.2);
+      r.mat.color.copy(cTmp);
       r.mat.opacity = I.circle * (0.55 + lit * 0.45) * (1 - S.exit);
       r.m.scale.setScalar(1 + pop * 0.5 + lit * 0.12 + hov * 0.25);
       r.m.position.y = 0.008 + pop * 0.12;
@@ -1011,9 +1010,9 @@ export function createSummonScene({ canvas, stage, stack, reduceMotion, onHover 
     halo.position.y = orb.position.y;
     halo.scale.setScalar((1.6 + charge * 2.2 + flash * 1.2) * (0.5 + 0.5 * I.ring));
     haloMat.color.copy(mixA).lerp(orbU.uFlashCol.value, flash * 0.6);
-    haloMat.opacity = 0.55 + charge * 0.3;
+    haloMat.opacity = (0.55 + charge * 0.3) * 0.32;
     orbLight.color.copy(mixA);
-    orbLight.intensity = (2 + charge * 9 + flash * 8) * (1 - S.exit);
+    orbLight.intensity = (1 + charge * 3 + flash * 3) * (1 - S.exit);
     orbLight.position.y = orb.position.y;
 
     // circle layers
@@ -1026,7 +1025,7 @@ export function createSummonScene({ canvas, stage, stack, reduceMotion, onHover 
     star.material.uniforms.uSweep.value = smooth(range(S.brew, 0, 0.75));
     star.material.uniforms.uOpacity.value = (0.25 + S.brew * 0.9) * glowAll * (1 - discharge * 0.5);
     pool.material.color.copy(mixA);
-    pool.material.opacity = (0.35 + fill * 0.3 + S.brew * 0.5) * glowAll * (1 - discharge * 0.5);
+    pool.material.opacity = (0.35 + fill * 0.3 + S.brew * 0.5) * glowAll * (1 - discharge * 0.5) * 0.3;
 
     // the pillar, the rune bands and the motes belong to the craft
     const pill = smooth(range(S.brew, 0.08, 0.7)) * (1 - smooth(range(S.rise, 0.45, 0.95)));
@@ -1064,7 +1063,7 @@ export function createSummonScene({ canvas, stage, stack, reduceMotion, onHover 
         tl.g.position.copy(v3);
         tl.g.rotation.set(Math.sin(t * 0.7 + i) * 0.15, Math.sin(t * 0.5 + i * 2) * 0.35 - pointer.x * 0.2, Math.sin(t * 0.6 + i) * 0.08);
         tl.g.scale.setScalar(labScale * (I.ring * (1 + tl.hover * 0.25)));
-        tl.body.material.emissiveIntensity = 0.08 + tl.hover * 0.5;
+        tl.body.material.emissiveIntensity = 0.02 + tl.hover * 0.12;
       } else if (p >= ABSORB_AT) {
         tl.g.visible = false;
       } else {
@@ -1087,7 +1086,7 @@ export function createSummonScene({ canvas, stage, stack, reduceMotion, onHover 
           tl.g.position.lerpVectors(aboveW, orbW, k);
           tl.g.scale.setScalar(labScale * 0.62 * (1 - k * 0.92));
         }
-        tl.body.material.emissiveIntensity = 0.1 + q * 1.4;
+        tl.body.material.emissiveIntensity = 0.02 + q * 0.5;
         tl.g.rotation.set(p * tl.spin * 6, p * tl.spin2 * 5, p * tl.spin * 2);
       }
     }

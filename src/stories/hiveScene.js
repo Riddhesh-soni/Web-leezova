@@ -26,12 +26,12 @@ export function createHiveScene({ canvas, stage, modules, reduceMotion }) {
   const CAM_DIST = 14;
   camera.position.set(0, 0.4, CAM_DIST);
   camera.lookAt(0, 0, 0);
-  scene.add(new THREE.HemisphereLight(col("#c9c0ff"), col("#1b1739"), 1.1));
-  const key = new THREE.DirectionalLight(col("#fff1dc"), 1.9);
+  scene.add(new THREE.HemisphereLight(col("#ffffff"), col("#d9d4e6"), 1.6));
+  const key = new THREE.DirectionalLight(col("#fff8ec"), 1.4);
   key.position.set(-5, 6, 7);
-  const rim = new THREE.DirectionalLight(col(PALETTE.teal), 2.2);
+  const rim = new THREE.DirectionalLight(col(PALETTE.teal), 0.6);
   rim.position.set(5, 2, -5);
-  const under = new THREE.DirectionalLight(col(PALETTE.violet), 1.2);
+  const under = new THREE.DirectionalLight(col(PALETTE.violet), 0.35);
   under.position.set(2, -6, 4);
   scene.add(key, rim, under);
 
@@ -56,21 +56,21 @@ export function createHiveScene({ canvas, stage, modules, reduceMotion }) {
         vec3 c = mix(uA, uB, sin(ang + uTime * 0.6) * 0.5 + 0.5);
         c = mix(c, uC, pow(wave, 6.0) * 0.6);
         float mask = smoothstep(2.9, 1.6, r);
-        float a = uLink * mask * (0.55 + wave * 0.45);
+        float a = uLink * mask * (0.55 + wave * 0.45) * 0.3;
         gl_FragColor = vec4(c, a);
         #include <colorspace_fragment>
       }`,
     transparent: true,
     depthWrite: false,
-    blending: THREE.AdditiveBlending,
+    blending: THREE.NormalBlending,
   });
   const plate = new THREE.Mesh(new THREE.CircleGeometry(3.0, 64), plateMat);
   plate.position.z = -0.05;
   comb.add(plate);
 
   const auraMat = new THREE.MeshBasicMaterial({
-    map: radialSprite([[0, "rgba(122,92,255,.55)"], [0.45, "rgba(46,196,182,.2)"], [1, "rgba(46,196,182,0)"]]),
-    transparent: true, depthWrite: false, opacity: 0, blending: THREE.AdditiveBlending,
+    map: radialSprite([[0, "rgba(84,66,214,.16)"], [0.45, "rgba(11,138,122,.06)"], [1, "rgba(11,138,122,0)"]]),
+    transparent: true, depthWrite: false, opacity: 0, blending: THREE.NormalBlending,
   });
   const aura = new THREE.Mesh(new THREE.PlaneGeometry(10, 10), auraMat);
   aura.position.z = -0.6;
@@ -102,7 +102,7 @@ export function createHiveScene({ canvas, stage, modules, reduceMotion }) {
   const rand = (() => { let s = 11; return () => ((s = (s * 16807) % 2147483647) / 2147483647); })();
   const hexes = modules.map((m, i) => {
     const g = new THREE.Group();
-    const bodyMat = new THREE.MeshStandardMaterial({ color: col(i === 0 ? "#3a2c8c" : "#272057"), roughness: 0.32, metalness: 0.3, emissive: col(m.tint), emissiveIntensity: 0.06 });
+    const bodyMat = new THREE.MeshStandardMaterial({ color: col(i === 0 ? "#5442d6" : "#ffffff"), roughness: 0.55, metalness: 0.05, emissive: col(m.tint), emissiveIntensity: 0.02 });
     const body = new THREE.Mesh(bodyGeo, bodyMat);
     const front = canvasTexture(renderer, 512, 512);
     const back = canvasTexture(renderer, 512, 512);
@@ -205,12 +205,12 @@ export function createHiveScene({ canvas, stage, modules, reduceMotion }) {
     c.save();
     hexClip(c); c.clip();
     const g = c.createLinearGradient(0, 0, 512, 512);
-    if (core) { g.addColorStop(0, "#2c2466"); g.addColorStop(1, "#5a3fc4"); }
-    else { g.addColorStop(0, "#211b4c"); g.addColorStop(1, "#16122f"); }
+    if (core) { g.addColorStop(0, "#3b2fb0"); g.addColorStop(1, "#5442d6"); }
+    else { g.addColorStop(0, "#ffffff"); g.addColorStop(1, "#f3f1ea"); }
     c.fillStyle = g; c.fillRect(0, 0, 512, 512);
     if (!core) {
       const glow = c.createRadialGradient(256, 150, 10, 256, 200, 300);
-      glow.addColorStop(0, m.tint + "40"); glow.addColorStop(1, m.tint + "00");
+      glow.addColorStop(0, m.tint + "1c"); glow.addColorStop(1, m.tint + "00");
       c.fillStyle = glow; c.fillRect(0, 0, 512, 512);
     }
     c.textAlign = "center";
@@ -218,16 +218,16 @@ export function createHiveScene({ canvas, stage, modules, reduceMotion }) {
       c.fillStyle = "#fff"; c.font = F.d(800, 64); c.fillText("ERP", 256, 250);
       c.fillStyle = "rgba(255,255,255,.7)"; c.font = F.m(500, 22); c.fillText(m.stat.toUpperCase(), 256, 300);
       const pulse = 0.5 + 0.5 * Math.sin(t * 3);
-      c.strokeStyle = `rgba(255,210,125,${0.35 + live * 0.55 * pulse})`; c.lineWidth = 8; hexClip(c, 30); c.stroke();
+      c.strokeStyle = `rgba(255,255,255,${0.3 + live * 0.5 * pulse})`; c.lineWidth = 8; hexClip(c, 30); c.stroke();
     } else {
       // icon chip
       c.fillStyle = m.tint; rr(c, 216, 92, 80, 80, 24); c.fill();
-      c.fillStyle = "#15112c"; c.font = F.d(800, 44); c.fillText(m.name[0], 256, 148);
-      c.fillStyle = "#f4f1ff"; c.font = F.d(750, 46); c.fillText(m.name, 256, 236);
+      c.fillStyle = "#ffffff"; c.font = F.d(800, 44); c.fillText(m.name[0], 256, 148);
+      c.fillStyle = "#17152b"; c.font = F.d(750, 46); c.fillText(m.name, 256, 236);
       // live widget grows in place of the tagline
       const k = smooth(live);
       c.globalAlpha = 1 - k;
-      c.fillStyle = "#8f89b6"; c.font = F.b(600, 24); c.fillText("module", 256, 280);
+      c.fillStyle = "#66637a"; c.font = F.b(600, 24); c.fillText("module", 256, 280);
       c.globalAlpha = k;
       c.fillStyle = m.tint; c.font = F.b(700, 26); c.fillText(m.stat, 256, 286);
       const bars = 7;
@@ -240,7 +240,7 @@ export function createHiveScene({ canvas, stage, modules, reduceMotion }) {
       c.globalAlpha = 1;
     }
     c.restore();
-    c.strokeStyle = core ? "rgba(255,226,160,.35)" : m.tint + "88"; c.lineWidth = 6; hexClip(c, 3); c.stroke();
+    c.strokeStyle = core ? "rgba(255,255,255,.45)" : m.tint + "99"; c.lineWidth = 6; hexClip(c, 3); c.stroke();
     h.front.tex.needsUpdate = true;
   }
 
@@ -292,7 +292,7 @@ export function createHiveScene({ canvas, stage, modules, reduceMotion }) {
     const gap = lerp(1.03, 1.1, smooth(H.link));
 
     plateMat.uniforms.uLink.value = smooth(H.link);
-    auraMat.opacity = 0.25 + smooth(H.order) * 0.4 + lk * 0.35;
+    auraMat.opacity = 0.4 + smooth(H.order) * 0.3 + lk * 0.3;
 
     for (const h of hexes) {
       const p = clamp01((H.order - h.t0) / 0.5);
@@ -314,7 +314,7 @@ export function createHiveScene({ canvas, stage, modules, reduceMotion }) {
       const s = (wide ? 0.82 : 0.62) * fit + (comb.scale.x - (wide ? 0.82 : 0.62) * fit) * k;
       h.g.scale.setScalar(s * (1 + Math.sin(Math.PI * range(p, 0.85, 1)) * 0.06));
       const linkGlow = smooth(H.link) * (0.5 + 0.5 * Math.sin(t * 3 - h.i * 0.9));
-      h.bodyMat.emissiveIntensity = 0.06 + (h.i === 0 ? linkGlow * 0.55 : linkGlow * 0.3);
+      h.bodyMat.emissiveIntensity = 0.02 + (h.i === 0 ? linkGlow * 0.2 : linkGlow * 0.12);
     }
 
     // live faces redraw at ~12fps once the dashboard is running

@@ -14,8 +14,8 @@ const EMPTY = { name: "", email: "", phone: "", message: "" };
  * opens with the message prefilled, so a lead is never lost to a setup problem.
  * `onChange(fields)` and `onStatus(status)` let a page react as the form fills and sends.
  */
-export default function ContactForm({ onSent, onChange, onStatus, compact = false }) {
-  const [form, setFormState] = useState(EMPTY);
+export default function ContactForm({ onSent, onChange, onStatus, compact = false, initialMessage = "" }) {
+  const [form, setFormState] = useState(() => ({ ...EMPTY, message: initialMessage }));
   const [state, setStateRaw] = useState({ status: "idle", note: "" });
   // report to the page from the event itself, so each keystroke is one batched update
   const setForm = (next) => {

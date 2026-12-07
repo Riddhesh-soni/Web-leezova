@@ -1,8 +1,10 @@
 import { useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import Seo from "../components/Seo";
 import ContactForm from "../components/ContactForm";
 import FormSigil from "../components/FormSigil";
 import { CONTACT } from "../content";
+import { buildSheetSummary, isValidSelection } from "../data/configurator";
 import { useReveal } from "../lib/anim";
 import "./pages.css";
 
@@ -10,7 +12,13 @@ const EMPTY = { name: "", email: "", phone: "", message: "" };
 
 export default function Contact() {
   const ref = useRef(null);
-  const [fields, setFields] = useState(EMPTY);
+  // A build sheet sent from /solutions arrives as ?type=…&stage=…&mode=… and pre-fills the message
+  const [params] = useSearchParams();
+  const [brief] = useState(() => {
+    const sel = { type: params.get("type"), stage: params.get("stage"), mode: params.get("mode") };
+    return isValidSelection(sel) ? buildSheetSummary(sel) : "";
+  });
+  const [fields, setFields] = useState(() => ({ ...EMPTY, message: brief }));
   const [status, setStatus] = useState("idle");
   useReveal(ref);
   return (
@@ -30,7 +38,7 @@ export default function Contact() {
         <div className="wrap contact-grid">
           <div className="card form-card" data-reveal="up" data-delay="150">
             <h2>What are we building?</h2>
-            <ContactForm onChange={setFields} onStatus={setStatus} />
+            <ContactForm onChange={setFields} onStatus={setStatus} initialMessage={brief} />
           </div>
           <div className="sigil-wrap" data-reveal="up" data-delay="250">
             <FormSigil fields={fields} status={status} />

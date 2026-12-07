@@ -7,17 +7,18 @@ export const range = (v, a, b) => clamp01((v - a) / (b - a));
 export const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
 export const easeInQuad = (t) => t * t;
 
+// Light theme: saturated mid-tones that read as ink and accents on paper
 export const PALETTE = {
-  ink: "#14112b",
-  night: "#1b1739",
-  teal: "#5ce1cf",
-  violet: "#a99bff",
-  coral: "#ff9e8a",
-  sun: "#ffd27d",
-  sky: "#7fcbff",
-  mint: "#74e4ae",
-  rose: "#ff94cb",
-  cream: "#f4f1ff",
+  ink: "#17152b",
+  night: "#efebe1",
+  teal: "#0b8a7a",
+  violet: "#5442d6",
+  coral: "#d9573f",
+  sun: "#c98a12",
+  sky: "#2a7bbf",
+  mint: "#1f9a62",
+  rose: "#c2417f",
+  cream: "#17152b",
 };
 
 export const col = (hex) => new THREE.Color(hex);
@@ -28,8 +29,8 @@ export function createRenderer(canvas) {
     const r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
     r.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
     r.outputColorSpace = THREE.SRGBColorSpace;
-    r.toneMapping = THREE.ACESFilmicToneMapping;
-    r.toneMappingExposure = 1.05;
+    r.toneMapping = THREE.NeutralToneMapping; // keeps whites white on paper
+    r.toneMappingExposure = 1.0;
     r.setClearColor(0x000000, 0);
     return r;
   } catch {

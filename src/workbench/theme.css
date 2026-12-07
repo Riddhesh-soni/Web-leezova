@@ -1,0 +1,104 @@
+/* =========================================================
+   The Workbench — layout, annotation and blueprint pieces used by
+   /aboutUs, /solutions, /trustedBy and /work/:slug.
+   The light tokens themselves live in styles/global.css (whole site).
+   ========================================================= */
+@import "lenis/dist/lenis.css";
+
+/* ---------- Type ---------- */
+.wb { font-size: 1.08rem; line-height: 1.65; }
+.wb h1, .wb h2, .wb h3 { font-family: var(--display); color: var(--ink); text-wrap: balance; }
+.wb p { text-wrap: pretty; }
+.wb-mono, .wb .mono {
+  font-family: var(--mono); font-size: 0.78rem; font-weight: 500; letter-spacing: 0.035em; color: var(--ink-3);
+}
+/* ---------- Layout ---------- */
+.wb-sec { padding: clamp(72px, 10vw, 128px) 0; position: relative; }
+.wb-sec + .wb-sec { padding-top: 0; }
+.wb-head { max-width: 780px; margin-bottom: clamp(32px, 5vw, 56px); }
+.wb-head h2 {
+  font-weight: 750; font-size: clamp(2rem, 4.2vw, 3.3rem); line-height: 1.04; letter-spacing: -0.04em;
+}
+.wb-head p:not(.wb-mono) { margin-top: 16px; color: var(--ink-2); max-width: 60ch; }
+.wb-head .wb-mono { margin-bottom: 14px; display: flex; align-items: center; gap: 10px; }
+
+.wb-hero { padding: clamp(140px, 17vw, 200px) 0 clamp(48px, 6vw, 80px); }
+.wb-hero h1 {
+  font-weight: 800; letter-spacing: -0.05em; line-height: 0.98;
+  font-size: clamp(2.7rem, 7.4vw, 6rem); max-width: 15ch; margin-top: 18px;
+}
+.wb-hero .wb-lede { margin-top: 24px; font-size: clamp(1.08rem, 1.5vw, 1.25rem); color: var(--ink-2); max-width: 56ch; }
+
+/* ---------- Cards ---------- */
+.wb-card {
+  position: relative; background: var(--card); border: 1px solid var(--line); border-radius: 15px; padding: 26px;
+  transition: box-shadow 0.3s, border-color 0.3s, transform 0.3s;
+}
+.wb-card:hover { box-shadow: 0 12px 30px -22px rgba(23, 21, 43, 0.4); border-color: var(--line-strong); }
+.wb-card h3 { font-weight: 700; font-size: 1.3rem; letter-spacing: -0.025em; line-height: 1.2; margin-bottom: 8px; }
+.wb-card p { color: var(--ink-2); font-size: 0.98rem; }
+.wb-grid { display: grid; gap: 16px; }
+.wb-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.wb-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 980px) { .wb-grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .wb-grid-3, .wb-grid-2 { grid-template-columns: 1fr; } }
+
+/* ---------- Chips ---------- */
+.wb-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.wb-chip {
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 100px;
+  font-family: var(--mono); font-size: 0.74rem; font-weight: 500; color: var(--ink-2);
+  background: var(--paper); border: 1px solid var(--line);
+}
+button.wb-chip, a.wb-chip { cursor: pointer; transition: border-color 0.2s, color 0.2s, background 0.2s; }
+button.wb-chip:hover, a.wb-chip:hover { border-color: var(--line-strong); color: var(--ink); }
+.wb-chip[aria-pressed="true"], .wb-chip.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+
+/* ---------- Annotations ---------- */
+.fig-label { display: inline-flex; align-items: center; gap: 10px; }
+.fig-label::before { content: ""; width: 18px; height: 1px; background: var(--ink-3); }
+.pin {
+  display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%;
+  background: var(--accent); color: #fff; font: 600 0.72rem/1 var(--mono); border: 2px solid #fff;
+  box-shadow: 0 0 0 1px var(--accent); flex: 0 0 auto;
+}
+button.pin { cursor: pointer; transition: transform 0.2s, background 0.2s; }
+button.pin:hover { transform: scale(1.12); }
+button.pin[aria-pressed="true"], button.pin.on { background: var(--ink); box-shadow: 0 0 0 1px var(--ink), 0 0 0 5px var(--accent-soft); }
+.dim { display: flex; align-items: center; gap: 10px; color: var(--ink-3); font-family: var(--mono); font-size: 0.76rem; }
+.dim-line { position: relative; flex: 1; height: 9px; transform-origin: 0 50%; }
+.dim-line::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 4px; border-top: 1px dashed var(--line-strong);
+}
+.dim-line::after {
+  content: ""; position: absolute; inset: 0; border-left: 1px solid var(--line-strong); border-right: 1px solid var(--line-strong);
+}
+.dim b { color: var(--ink); font-weight: 600; white-space: nowrap; }
+.sheet { border: 1px dashed var(--line-strong); border-radius: 14px; background: rgba(255, 255, 255, 0.7); padding: 22px; position: relative; }
+.sheet-tag {
+  position: absolute; top: -10px; left: 18px; padding: 0 8px; background: var(--paper);
+  font: 500 0.72rem/20px var(--mono); color: var(--ink-3); letter-spacing: 0.04em;
+}
+.placeholder-mark {
+  display: inline-block; font: 500 0.68rem/1.6 var(--mono); color: #8a5a00; background: #fff4d6;
+  border: 1px solid #f0d58c; border-radius: 4px; padding: 0 5px; vertical-align: 0.1em; margin-left: 6px; white-space: nowrap;
+}
+
+/* ---------- 3D host ---------- */
+.scene-host { position: relative; width: 100%; }
+.scene-host canvas {
+  position: absolute; inset: 0; width: 100% !important; height: 100% !important; opacity: 0; transition: opacity 0.6s;
+}
+.scene-host.is-3d canvas { opacity: 1; }
+.scene-host .scene-fallback { position: absolute; inset: 0; transition: opacity 0.4s; }
+.scene-host.is-3d .scene-fallback { opacity: 0; pointer-events: none; }
+.scene-fallback svg { width: 100%; height: 100%; }
+.bp { fill: none; stroke: var(--ink); stroke-width: 1.2; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.bp-fill { fill: #fff; }
+.bp-accent { stroke: var(--accent); }
+.bp-dash { stroke-dasharray: 4 4; stroke: var(--ink-3); }
+.bp-text { font-family: var(--mono); font-size: 11px; fill: var(--ink-3); stroke: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-host canvas { display: none; }
+}

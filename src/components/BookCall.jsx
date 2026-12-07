@@ -3,6 +3,7 @@ import { animate } from "animejs";
 import ContactForm from "./ContactForm";
 import { CONTACT } from "../content";
 import { reduceMotion } from "../lib/anim";
+import { getLenis } from "../workbench/motion";
 
 const Ctx = createContext(() => {});
 export const useBookCall = () => useContext(Ctx);
@@ -27,6 +28,7 @@ function BookCallModal({ onClose }) {
   useEffect(() => {
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    getLenis()?.stop();
     const onKey = (e) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
     card.current.querySelector("input")?.focus();
@@ -37,6 +39,7 @@ function BookCallModal({ onClose }) {
     const restore = lastFocus.current;
     return () => {
       document.body.style.overflow = prev;
+      getLenis()?.start();
       window.removeEventListener("keydown", onKey);
       restore?.focus?.();
     };
@@ -44,7 +47,7 @@ function BookCallModal({ onClose }) {
 
   return (
     <div className="modal-back" ref={back} onMouseDown={(e) => e.target === back.current && onClose()}>
-      <div className="modal" ref={card} role="dialog" aria-modal="true" aria-labelledby="bc-title">
+      <div className="modal" ref={card} data-lenis-prevent role="dialog" aria-modal="true" aria-labelledby="bc-title">
         <button className="close" onClick={onClose} aria-label="Close">×</button>
         <p className="mono" style={{ color: "var(--violet)", marginBottom: 10 }}>Book a call</p>
         <h2 id="bc-title">Tell us what you'd like <span className="magic">conjured</span>.</h2>

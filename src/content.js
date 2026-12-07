@@ -219,13 +219,13 @@ export const CLIENTS = [
 // `before` is the messy tool each module replaces.
 export const ERP_NAME = "Leezova ERP";
 export const ERP_MODULES = [
-  { name: "Core", before: "Guesswork", stat: "1 source of truth", tint: "#a99bff" },
-  { name: "Employees", before: "staff_list_FINAL.xlsx", stat: "248 profiles", tint: "#5ce1cf" },
-  { name: "Attendance", before: "Paper register", stat: "96% on time", tint: "#7fcbff" },
-  { name: "Leave", before: "WhatsApp approvals", stat: "12 pending", tint: "#ff9e8a" },
-  { name: "Payroll", before: "Manual PF / ESI maths", stat: "₹ in 4 clicks", tint: "#ffd27d" },
-  { name: "Face ID", before: "Buddy punching", stat: "Liveness checked", tint: "#74e4ae" },
-  { name: "Reports", before: "Month-end panic", stat: "Live, always", tint: "#ff94cb" },
+  { name: "Core", before: "Guesswork", stat: "1 source of truth", tint: "#5442d6" },
+  { name: "Employees", before: "staff_list_FINAL.xlsx", stat: "248 profiles", tint: "#0b8a7a" },
+  { name: "Attendance", before: "Paper register", stat: "96% on time", tint: "#2a7bbf" },
+  { name: "Leave", before: "WhatsApp approvals", stat: "12 pending", tint: "#d9573f" },
+  { name: "Payroll", before: "Manual PF / ESI maths", stat: "₹ in 4 clicks", tint: "#c98a12" },
+  { name: "Face ID", before: "Buddy punching", stat: "Liveness checked", tint: "#1f9a62" },
+  { name: "Reports", before: "Month-end panic", stat: "Live, always", tint: "#c2417f" },
 ];
 
 export const ERP_FEATURES = [

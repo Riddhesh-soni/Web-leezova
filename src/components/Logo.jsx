@@ -1,26 +1,22 @@
-import { useId } from "react";
+/* The Leezova logo, from leezova.com: the "L" mark (traced to SVG from /brand/leezova-mark.png,
+   so it stays sharp and takes the ink colour) beside the LEEZOVA wordmark (/brand/leezova-wordmark.png,
+   used as a mask so it can take any colour). */
+export function LogoMark({ className = "" }) {
+  return (
+    <svg className={`lz-mark ${className}`} viewBox="155 122 714 781" aria-hidden="true" focusable="false">
+      <path className="lz-p1" d="M155 122H321V903H155L320 318Z" />
+      <path className="lz-p2" d="M335 122H472V697H800V834H335Z" />
+      <path className="lz-p3" d="M484 122H540V684H484Z" />
+      <path className="lz-p4" d="M815 698H869V903H335V848H815Z" />
+    </svg>
+  );
+}
 
-export default function Logo({ className = "" }) {
-  const id = useId().replace(/:/g, "");
+export default function Logo({ className = "", word = true }) {
   return (
     <span className={`logo ${className}`}>
-      <svg viewBox="0 0 64 64" aria-hidden="true">
-        <defs>
-          <linearGradient id={`${id}w`} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#5CE1CF" />
-            <stop offset="1" stopColor="#A99BFF" />
-          </linearGradient>
-          <linearGradient id={`${id}b`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#2C2466" />
-            <stop offset="1" stopColor="#17132F" />
-          </linearGradient>
-        </defs>
-        <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="18" fill={`url(#${id}b)`} stroke="rgba(255,255,255,.22)" strokeWidth="1.5" />
-        <circle cx="32" cy="34" r="17" fill="none" stroke="#fff" strokeWidth="4" />
-        <path d="M15.5 37c5-4 10 3 16.5 0s11.5-4 16.5 0c-1.2 7.9-8 14-16.5 14S16.7 44.9 15.5 37z" fill={`url(#${id}w)`} />
-        <rect className="lz-spark" x="27" y="9" width="10" height="10" rx="3" fill="#FFD27D" />
-      </svg>
-      <span className="lz-word">leezova<i className="lz-star" /></span>
+      <LogoMark />
+      {word && <span className="lz-wordmark" aria-hidden="true" />}
     </span>
   );
 }

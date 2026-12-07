@@ -12,10 +12,10 @@ import { burst, reduceMotion } from "../lib/anim";
 const C = 200, R = 140;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const ARCS = [
-  { key: "name", label: "Name", from: -84, to: -6, color: "#5ce1cf", fill: (v) => Math.min(1, v.trim().length / 2) },
-  { key: "email", label: "Email", from: 6, to: 84, color: "#7fcbff", fill: (v) => (EMAIL_RE.test(v.trim()) ? 1 : Math.min(0.8, v.trim().length / 16)) },
-  { key: "phone", label: "Phone", from: 96, to: 174, color: "#a99bff", fill: (v) => Math.min(1, v.replace(/\D/g, "").length / 10) },
-  { key: "message", label: "Message", from: 186, to: 264, color: "#ff94cb", fill: (v) => Math.min(1, v.trim().length / 30) },
+  { key: "name", label: "Name", from: -84, to: -6, color: "#0b7a6d", fill: (v) => Math.min(1, v.trim().length / 2) },
+  { key: "email", label: "Email", from: 6, to: 84, color: "#2a6fb0", fill: (v) => (EMAIL_RE.test(v.trim()) ? 1 : Math.min(0.8, v.trim().length / 16)) },
+  { key: "phone", label: "Phone", from: 96, to: 174, color: "#5442d6", fill: (v) => Math.min(1, v.replace(/\D/g, "").length / 10) },
+  { key: "message", label: "Message", from: 186, to: 264, color: "#b8396f", fill: (v) => Math.min(1, v.trim().length / 30) },
 ];
 const at = (r, deg) => [C + Math.cos((deg * Math.PI) / 180) * r, C + Math.sin((deg * Math.PI) / 180) * r];
 const arcPath = (r, a, b) => {
@@ -89,9 +89,9 @@ export default function FormSigil({ fields, status }) {
       <svg ref={ref} viewBox="0 0 400 400" aria-hidden="true">
         <defs>
           <radialGradient id="fsGlow">
-            <stop offset="0" stopColor="#fff6dc" stopOpacity="0.9" />
-            <stop offset="0.3" stopColor="#ffd27d" stopOpacity="0.45" />
-            <stop offset="1" stopColor="#a99bff" stopOpacity="0" />
+            <stop offset="0" stopColor="#5442d6" stopOpacity="0.22" />
+            <stop offset="0.3" stopColor="#0b7a6d" stopOpacity="0.1" />
+            <stop offset="1" stopColor="#0b7a6d" stopOpacity="0" />
           </radialGradient>
           <path id="fs-rune-path" d={`M${C} ${C - 176} a176 176 0 1 1 -0.01 0`} />
         </defs>

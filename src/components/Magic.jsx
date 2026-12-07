@@ -6,156 +6,12 @@ import { reduceMotion } from "../lib/anim";
 const fine = () => matchMedia("(hover: hover) and (pointer: fine)").matches;
 
 /* ---------------------------------------------------------------
-   Starfield — a fixed night sky behind every page. Stars twinkle,
-   drift with the scroll at different depths, and now and then a
-   shooting star crosses. Like a lantern held up to the sky, stars
-   near the pointer brighten a little. ~30fps, nothing when hidden.
-   --------------------------------------------------------------- */
-export function Starfield() {
-  const ref = useRef(null);
-  useEffect(() => {
-    const cv = ref.current;
-    const c = cv.getContext("2d");
-    const TINTS = ["255,255,255", "214,208,255", "190,240,234", "255,233,190"];
-    let w = 0, h = 0, stars = [], raf = 0, last = 0, shoot = null, nextShoot = performance.now() + 3500;
-    // the lantern: eases toward the pointer, and fades out when the pointer leaves
-    const lamp = { x: -999, y: -999, tx: -999, ty: -999, k: 0, on: 0 };
-    const LAMP_R = 170;
-
-    function build() {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      w = window.innerWidth;
-      h = window.innerHeight;
-      cv.width = Math.round(w * dpr);
-      cv.height = Math.round(h * dpr);
-      c.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const n = Math.round(Math.min(280, (w * h) / 6500));
-      stars = Array.from({ length: n }, () => {
-        const bright = Math.random() < 0.07;
-        return {
-          x: Math.random() * w,
-          y: Math.random() * h,
-          z: Math.random(),
-          r: bright ? 1.1 + Math.random() * 0.9 : 0.5 + Math.random() * 0.8,
-          bright,
-          tw: 0.5 + Math.random() * 2.2,
-          ph: Math.random() * 6.283,
-          tint: TINTS[Math.random() < 0.65 ? 0 : 1 + ((Math.random() * 3) | 0)],
-        };
-      });
-    }
-
-    function paint(now) {
-      const t = now / 1000, sy = window.scrollY;
-      lamp.x += (lamp.tx - lamp.x) * 0.18;
-      lamp.y += (lamp.ty - lamp.y) * 0.18;
-      lamp.k += (lamp.on - lamp.k) * 0.08;
-      c.clearRect(0, 0, w, h);
-      for (const s of stars) {
-        let y = (s.y - sy * (0.015 + s.z * 0.05)) % h;
-        if (y < 0) y += h;
-        const tw = reduceMotion ? 0.8 : 0.5 + 0.5 * Math.sin(t * s.tw + s.ph);
-        let lit = 0;
-        if (lamp.k > 0.01) {
-          const dx = s.x - lamp.x, dy = y - lamp.y, d2 = dx * dx + dy * dy;
-          if (d2 < LAMP_R * LAMP_R) lit = (1 - Math.sqrt(d2) / LAMP_R) ** 2 * lamp.k;
-        }
-        c.globalAlpha = Math.min(1, (0.25 + 0.75 * tw) * (0.35 + s.z * 0.65) + lit * 0.75);
-        c.fillStyle = `rgb(${s.tint})`;
-        const r = s.r * (1 + lit * 0.7);
-        if (s.bright || lit > 0.35) {
-          c.beginPath();
-          c.arc(s.x, y, r, 0, 6.283);
-          c.fill();
-          c.globalAlpha *= 0.45;
-          const g = r * (2.5 + tw * 2 + lit * 2);
-          c.fillRect(s.x - g, y - 0.35, g * 2, 0.7);
-          c.fillRect(s.x - 0.35, y - g, 0.7, g * 2);
-        } else {
-          c.fillRect(s.x - r / 2, y - r / 2, r, r);
-        }
-      }
-      if (!reduceMotion) {
-        if (!shoot && now > nextShoot) {
-          shoot = { x: w * (0.3 + Math.random() * 0.7), y: h * Math.random() * 0.45, t0: now, len: 110 + Math.random() * 130, ang: Math.PI * (0.78 + Math.random() * 0.12) };
-        }
-        if (shoot) {
-          const k = (now - shoot.t0) / 950;
-          if (k >= 1) {
-            shoot = null;
-            nextShoot = now + 6000 + Math.random() * 9000;
-          } else {
-            const d = k * 460;
-            const x = shoot.x + Math.cos(shoot.ang) * d, y = shoot.y + Math.sin(shoot.ang) * d;
-            const tx = x - Math.cos(shoot.ang) * shoot.len, ty = y - Math.sin(shoot.ang) * shoot.len;
-            const g = c.createLinearGradient(x, y, tx, ty);
-            g.addColorStop(0, `rgba(255,255,255,${0.95 * Math.sin(Math.PI * k)})`);
-            g.addColorStop(1, "rgba(169,155,255,0)");
-            c.globalAlpha = 1;
-            c.strokeStyle = g;
-            c.lineWidth = 1.3;
-            c.beginPath();
-            c.moveTo(x, y);
-            c.lineTo(tx, ty);
-            c.stroke();
-          }
-        }
-      }
-      c.globalAlpha = 1;
-    }
-
-    function loop(now) {
-      raf = requestAnimationFrame(loop);
-      if (now - last < 33) return;
-      last = now;
-      paint(now);
-    }
-
-    const onResize = () => {
-      build();
-      if (reduceMotion) paint(0);
-    };
-    build();
-    if (reduceMotion) {
-      paint(0);
-      const onScroll = () => paint(0);
-      window.addEventListener("scroll", onScroll, { passive: true });
-      window.addEventListener("resize", onResize);
-      return () => {
-        window.removeEventListener("scroll", onScroll);
-        window.removeEventListener("resize", onResize);
-      };
-    }
-    raf = requestAnimationFrame(loop);
-    window.addEventListener("resize", onResize);
-    const onMove = (e) => {
-      if (e.pointerType !== "mouse") return;
-      if (lamp.on === 0) (lamp.x = e.clientX), (lamp.y = e.clientY);
-      lamp.tx = e.clientX;
-      lamp.ty = e.clientY;
-      lamp.on = 1;
-    };
-    const onLeave = () => (lamp.on = 0);
-    if (fine()) {
-      window.addEventListener("pointermove", onMove, { passive: true });
-      document.documentElement.addEventListener("pointerleave", onLeave);
-    }
-    return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener("resize", onResize);
-      window.removeEventListener("pointermove", onMove);
-      document.documentElement.removeEventListener("pointerleave", onLeave);
-    };
-  }, []);
-  return <canvas className="stars" ref={ref} aria-hidden="true" />;
-}
-
-/* ---------------------------------------------------------------
    Embers — when a story reaches a moment (a card turns, the contact
-   circle completes) burst(x, y) releases a few slow gold motes that
-   drift up and fade. No cursor trail, nothing on ordinary clicks.
+   circle completes) burst(x, y) releases a few small accent-coloured
+   flecks that drift up and fade. No cursor trail, nothing on ordinary clicks.
    The loop only runs while embers are alive.
    --------------------------------------------------------------- */
+const FLECKS = ["#5442d6", "#0b7a6d", "#c98a12"];
 export function Embers() {
   const ref = useRef(null);
   useEffect(() => {
@@ -179,7 +35,6 @@ export function Embers() {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       c.clearRect(0, 0, w, h);
-      c.globalCompositeOperation = "lighter";
       for (let i = P.length - 1; i >= 0; i--) {
         const p = P[i];
         p.age += dt;
@@ -193,18 +48,17 @@ export function Embers() {
         p.y += p.vy * dt;
         const k = p.age / p.life;
         const a = (k < 0.2 ? k / 0.2 : 1 - (k - 0.2) / 0.8) * p.a;
-        c.globalAlpha = a * 0.25;
-        c.fillStyle = "#ffcf7a";
+        // on paper: small solid flecks in the accent colours, with a faint halo of the same
+        c.globalAlpha = a * 0.14;
+        c.fillStyle = p.col;
         c.beginPath();
-        c.arc(p.x, p.y, p.r * 3.2, 0, 6.283);
+        c.arc(p.x, p.y, p.r * 3, 0, 6.283);
         c.fill();
         c.globalAlpha = a;
-        c.fillStyle = "#fff1d0";
         c.beginPath();
         c.arc(p.x, p.y, p.r, 0, 6.283);
         c.fill();
       }
-      c.globalCompositeOperation = "source-over";
       c.globalAlpha = 1;
       if (P.length) raf = requestAnimationFrame(tick);
       else {
@@ -224,6 +78,7 @@ export function Embers() {
           vx: Math.cos(ang) * v, vy: Math.sin(ang) * v * 0.6 - 20,
           r: 0.7 + Math.random() * 1.1, a: 0.55 + Math.random() * 0.45,
           life: 1.1 + Math.random() * 1.1, age: 0, ph: Math.random() * 6.283,
+          col: FLECKS[(Math.random() * FLECKS.length) | 0],
         });
       }
       if (!running) {
@@ -271,7 +126,8 @@ export function usePressGlow() {
    wobble back into place when it leaves.
    --------------------------------------------------------------- */
 const MAGNET = "a, button, .chip, .pill";
-const LEAVE_ALONE = "input, textarea, select, .tarot-table, .book-place, .wm, .mobile-menu";
+// the cursor never pulls these around: they are positioned or animated by their own code
+const LEAVE_ALONE = "input, textarea, select, .tarot-table, .book-place, .wm, .mobile-menu, .pin, .work-card, .team-flip, .fw-list button, .ba-box, .tile, .cap-list a, .cs-toc a, .faq summary, .ft-block a";
 const HOVER = "a, button, .flip, .chip, .pill, label, [role='button']";
 
 export function Cursor() {

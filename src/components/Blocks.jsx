@@ -101,25 +101,24 @@ export function HexCluster() {
     <svg ref={ref} viewBox="-170 -170 340 340" style={{ width: "100%", maxWidth: 420, margin: "0 auto", overflow: "visible" }} aria-hidden="true">
       <defs>
         <linearGradient id="hexCore" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#7a5cff" />
-          <stop offset="1" stopColor="#2ec4b6" />
+          <stop offset="0" stopColor="#5442d6" />
+          <stop offset="1" stopColor="#0b7a6d" />
         </linearGradient>
       </defs>
-      <circle r="160" fill="none" stroke="rgba(169,155,255,.18)" strokeDasharray="2 6" />
+      <circle r="160" fill="none" stroke="rgba(23,21,43,.2)" strokeDasharray="2 6" />
       {cells.map(({ m, x, y }, i) => (
         <g className="cell" key={m.name} style={{ transformOrigin: `${x}px ${y}px`, transformBox: "view-box" }}>
           <polygon
             points={hex(x, y)}
-            fill={i === 0 ? "url(#hexCore)" : "rgba(33,27,72,.92)"}
-            stroke={i === 0 ? "rgba(255,255,255,.35)" : m.tint}
+            fill={i === 0 ? "url(#hexCore)" : "#ffffff"}
+            stroke={i === 0 ? "#5442d6" : m.tint}
             strokeOpacity={i === 0 ? 1 : 0.65}
             strokeWidth="1.5"
-            style={{ filter: `drop-shadow(0 0 10px ${i === 0 ? "rgba(169,155,255,.6)" : m.tint + "55"})` }}
           />
-          <text x={x} y={y + 5} textAnchor="middle" fontFamily="Bricolage Grotesque, sans-serif" fontWeight="700" fontSize={i === 0 ? 18 : 12.5} fill="#f4f1ff">
+          <text x={x} y={y + 5} textAnchor="middle" fontFamily="Bricolage Grotesque, sans-serif" fontWeight="700" fontSize={i === 0 ? 18 : 12.5} fill={i === 0 ? "#ffffff" : "#17152b"}>
             {i === 0 ? "ERP" : m.name}
           </text>
-          {i > 0 && <circle cx={x} cy={y - 20} r="4" fill={m.tint} style={{ filter: `drop-shadow(0 0 4px ${m.tint})` }} />}
+          {i > 0 && <circle cx={x} cy={y - 20} r="4" fill={m.tint} />}
         </g>
       ))}
     </svg>
